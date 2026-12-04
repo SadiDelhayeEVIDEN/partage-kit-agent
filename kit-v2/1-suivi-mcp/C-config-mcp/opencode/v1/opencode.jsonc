@@ -1,0 +1,13 @@
+// OpenCode 1 (paquet « opencode-ai ») : le serveur MCP du suivi des tâches.
+// Si le projet a déjà un opencode.jsonc (celui de 1-hooks-et-permissions), ajoutez-y seulement
+// le bloc « mcp » ci-dessous, à côté de « permission » : ne remplacez pas le fichier.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "suivi-taches": {
+      "type": "remote",
+      "url": "http://127.0.0.1:4801/mcp",
+      "enabled": true
+    }
+  }
+}

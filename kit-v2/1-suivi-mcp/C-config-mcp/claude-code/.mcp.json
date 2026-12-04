@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "suivi-taches": {
+      "type": "http",
+      "url": "http://127.0.0.1:4801/mcp"
+    }
+  }
+}

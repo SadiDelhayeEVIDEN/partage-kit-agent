@@ -1,11 +1,11 @@
 # 2-scan-secrets : exercice 2
 
-Un script qui liste les fichiers où traîne une clé, un mot de passe ou un jeton. **Il ne se copie pas dans le projet** : vous le lancez dans votre terminal, avant d'ouvrir l'agent, depuis la racine du dépôt à contrôler, en donnant son chemin. Ce qui s'affiche reste sur votre poste : l'agent ne le voit pas.
+Un script qui liste les fichiers où traîne une clé, un mot de passe ou un jeton. **Copiez-le à la racine du dépôt à contrôler** (la version de votre système), puis lancez-le dans votre terminal, avant d'ouvrir l'agent, depuis cette racine. Lancez-le vous-même, pas par l'agent : ce qui s'affiche reste sur votre poste. Le script s'ignore lui-même : son nom et son contenu contiennent les mots qu'il cherche, ils ne ressortent pas dans ses résultats.
 
-| Système | Commande |
-|---|---|
-| Windows (PowerShell) | `& "<dossier du kit>\2-scan-secrets\windows\scan-secrets.ps1"` |
-| Linux, macOS, Git Bash | `bash "<dossier du kit>/2-scan-secrets/linux/scan-secrets.sh"` |
+| Système | Fichier à copier | Commande, depuis la racine du dépôt |
+|---|---|---|
+| Windows (PowerShell) | `windows/scan-secrets.ps1` | `.\scan-secrets.ps1` |
+| Linux, macOS, Git Bash | `linux/scan-secrets.sh` | `bash scan-secrets.sh` |
 
 Le script demande Git. Il ne modifie rien.
 

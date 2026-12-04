@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "suivi-taches": {
+      "type": "streamableHttp",
+      "url": "http://127.0.0.1:4801/mcp",
+      "disabled": false
+    }
+  }
+}

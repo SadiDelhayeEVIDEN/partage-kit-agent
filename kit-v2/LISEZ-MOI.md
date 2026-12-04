@@ -10,7 +10,8 @@ Tout ce que vous utilisez aujourd'hui, à réemployer sur vos projets. Ce kit es
 |---|---|---|---|
 | `1-skills/` | 1, puis 2 et 3 | 14 chartes graphiques, le skill `interview-avant-plan`, le prompt de départ, le besoin. Votre charte et l'interview vous suivent dans ShopLegacy | par outil |
 | `1-hooks-et-permissions/` | 1, puis 2 et 3 | Un journal des commandes et des skills, et des règles de permission d'exemple que vous compléterez | par outil, et par système pour Claude Code |
-| `2-scan-secrets/` | 2 | Le scan des secrets, à lancer dans votre terminal | par système |
+| `1-suivi-mcp/` | optionnel, dès le 1 | Un mini-Jira que votre agent alimente par MCP : un ticket et un rapport par tâche, sur une page qui se remplit toute la journée | serveurs en Python, Node ou Java ; config par outil |
+| `2-scan-secrets/` | 2 | Le scan des secrets, à copier à la racine de ShopLegacy et à lancer dans votre terminal | par système |
 | `3-sous-agent/` | 3 | Le sous-agent `analyste-tests` | par outil |
 
 Chaque dossier a son `LISEZ-MOI.md` : ce que c'est, où le placer, ce qui ne marche pas partout.
@@ -22,6 +23,7 @@ Chaque dossier a son `LISEZ-MOI.md` : ce que c'est, où le placer, ce qui ne mar
 | Skill | `.claude/skills/<nom>/` | `.opencode/skills/<nom>/` ou `.claude/skills/<nom>/` | `.cline/skills/<nom>/` ou `.claude/skills/<nom>/` | Pas de skills : `.continue/rules/` et `.continue/prompts/` |
 | Journal et règles | `.claude/settings.json` | `.opencode/plugins/` et `opencode.jsonc` | Un hook : `.cline/hooks/PreToolUse.sh` (ligne de commande) ou `.clinerules/hooks/PreToolUse` (extension) | Ni hook, ni refus fiable |
 | Sous-agent | `.claude/agents/<nom>.md` | `.opencode/agents/<nom>.md` | Pas de fichier documenté | Pas de sous-agent |
+| Serveur MCP | `.mcp.json` | Bloc `mcp` de `opencode.jsonc` | Fichier global `cline_mcp_settings.json` | `.continue/mcpServers/` (extension), `mcpServers` de `config.yaml` (ligne de commande) |
 
 Les chemins sont relatifs à la racine de votre projet. Pour avoir une brique dans tous vos projets, placez-la dans votre dossier personnel (`~/.claude/`, `~/.config/opencode/`, `~/.cline/`). Sous Windows, `~` est `C:\Users\prenom.nom`.
 

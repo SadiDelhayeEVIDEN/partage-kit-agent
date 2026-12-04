@@ -1,0 +1,7 @@
+name: Suivi des tâches
+version: 0.0.1
+schema: v1
+mcpServers:
+  - name: suivi-taches
+    type: streamable-http
+    url: http://127.0.0.1:4801/mcp

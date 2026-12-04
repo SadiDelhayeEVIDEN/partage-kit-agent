@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Suivi des tâches de l'agent</title>
+<style>
+  :root { --fond: #f4f5f7; --carte: #fff; --texte: #172b4d; --doux: #5e6c84; --bleu: #0052cc; --vert: #006644; --ambre: #974f0c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+  header { background: var(--bleu); color: #fff; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  .chaine { margin-top: 6px; font-size: 13px; opacity: .9; font-family: Consolas, monospace; }
+  main { padding: 16px 24px; }
+  form { display: flex; gap: 8px; margin-bottom: 16px; }
+  form input { flex: 1; max-width: 480px; padding: 7px 10px; border: 1px solid #c1c7d0; border-radius: 4px; font: inherit; }
+  form button { padding: 7px 14px; border: 0; border-radius: 4px; background: var(--bleu); color: #fff; font: inherit; cursor: pointer; }
+  .colonnes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+  .colonne { background: #ebecf0; border-radius: 6px; padding: 10px; min-height: 120px; }
+  .colonne h2 { margin: 2px 4px 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--doux); }
+  .vide { color: var(--doux); font-size: 13px; padding: 4px; }
+  details { background: var(--carte); border-radius: 4px; box-shadow: 0 1px 2px rgba(9,30,66,.25); margin-bottom: 8px; padding: 8px 10px; }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .id { font-family: Consolas, monospace; font-size: 12px; color: var(--doux); }
+  .titre { display: block; margin: 2px 0 4px; font-weight: 600; }
+  .etiquette { font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #dfe1e6; color: var(--doux); }
+  .etiquette.agent { background: #deebff; color: var(--bleu); }
+  .description { font-size: 13px; color: var(--doux); margin: 8px 0; white-space: pre-wrap; }
+  .rapport { border-left: 3px solid var(--vert); padding: 4px 8px; margin: 8px 0; font-size: 13px; }
+  .rapport .date { color: var(--doux); font-size: 12px; }
+  .rapport p { margin: 4px 0; white-space: pre-wrap; }
+  .rapport ul { margin: 2px 0; padding-left: 18px; font-family: Consolas, monospace; font-size: 12px; }
+  .rapport .reste { color: var(--ambre); }
+  footer { padding: 0 24px 16px; font-size: 12px; color: var(--doux); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Suivi des tâches de l'agent</h1>
+  <div class="chaine">votre agent &rarr; (MCP) &rarr; serveur MCP, port 4801 &rarr; (HTTP) &rarr; ce serveur de tickets, port 4800 &rarr; cette page</div>
+</header>
+<main>
+  <form id="nouveau">
+    <input id="titre" placeholder="Créer un ticket à la main : son titre" autocomplete="off">
+    <button>Créer</button>
+  </form>
+  <div class="colonnes">
+    <section class="colonne"><h2>À faire</h2><div id="a_faire"></div></section>
+    <section class="colonne"><h2>En cours</h2><div id="en_cours"></div></section>
+    <section class="colonne"><h2>Terminé</h2><div id="termine"></div></section>
+  </div>
+</main>
+<footer id="etat">Chargement…</footer>
+<script>
+  const ouverts = new Set();  // les cartes dépliées restent dépliées au rafraîchissement
+  let dernier = "";
+
+  function echapper(texte) {
+    return String(texte ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function heure(date) {
+    return date ? date.replace("T", " à ").slice(0, 18) : "";
+  }
+
+  function carte(t) {
+    const rapports = t.rapports.map(r => `
+      <div class="rapport">
+        <div class="date">Rapport du ${echapper(heure(r.date))}</div>
+        <p>${echapper(r.resume)}</p>
+        ${r.fichiers_modifies.length ? `<ul>${r.fichiers_modifies.map(f => `<li>${echapper(f)}</li>`).join("")}</ul>` : ""}
+        ${r.tests ? `<p><b>Tests :</b> ${echapper(r.tests)}</p>` : ""}
+        ${r.reste_a_faire ? `<p class="reste"><b>Reste à faire :</b> ${echapper(r.reste_a_faire)}</p>` : ""}
+      </div>`).join("");
+    return `
+      <details data-id="${echapper(t.id)}" ${ouverts.has(t.id) ? "open" : ""}>
+        <summary>
+          <span class="id">${echapper(t.id)}</span>
+          <span class="titre">${echapper(t.titre)}</span>
+          <span class="etiquette ${t.cree_par === "agent" ? "agent" : ""}">créé par ${t.cree_par === "agent" ? "l'agent" : "vous"}</span>
+          <span class="etiquette">${t.rapports.length} rapport${t.rapports.length > 1 ? "s" : ""}</span>
+        </summary>
+        ${t.description ? `<div class="description">${echapper(t.description)}</div>` : ""}
+        ${rapports || '<div class="description">Pas encore de rapport.</div>'}
+      </details>`;
+  }
+
+  async function rafraichir() {
+    try {
+      const reponse = await fetch("/api/tickets?page");
+      const texte = await reponse.text();
+      const tickets = JSON.parse(texte);
+      if (texte !== dernier) {  // on ne redessine que si quelque chose a changé
+        dernier = texte;
+        for (const statut of ["a_faire", "en_cours", "termine"]) {
+          const liste = tickets.filter(t => t.statut === statut).reverse();
+          document.getElementById(statut).innerHTML = liste.length ? liste.map(carte).join("") : '<div class="vide">Rien pour l’instant.</div>';
+        }
+      }
+      document.getElementById("etat").textContent = `${tickets.length} ticket(s). Page mise à jour à ${new Date().toLocaleTimeString("fr-FR")}, toutes les 2 secondes.`;
+    } catch (e) {
+      document.getElementById("etat").textContent = "Le serveur de tickets ne répond plus : relancez-le.";
+    }
+  }
+
+  document.addEventListener("toggle", e => {
+    const id = e.target.dataset && e.target.dataset.id;
+    if (id) e.target.open ? ouverts.add(id) : ouverts.delete(id);
+  }, true);
+
+  document.getElementById("nouveau").addEventListener("submit", async e => {
+    e.preventDefault();
+    const champ = document.getElementById("titre");
+    if (!champ.value.trim()) return;
+    await fetch("/api/tickets", { method: "POST", headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({ titre: champ.value, cree_par: "humain" }) });
+    champ.value = "";
+    rafraichir();
+  });
+
+  rafraichir();
+  setInterval(rafraichir, 2000);
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ Ajoutez les journaux à votre `.gitignore` : `.claude/*.log`, `.opencode/*.log`,
 | Étape | Claude Code (`settings.json`) | OpenCode 1 (`opencode.jsonc`) | OpenCode 2 (`opencode.jsonc`) | Cline (le hook) |
 |---|---|---|---|---|
 | 2.1, un fichier trouvé par le scan | `"Read(./chemin)"` dans `deny` | `"*chemin": "deny"` sous `read` | `{ "action": "read", "resource": "*chemin", "effect": "deny" }` | une ligne dans `PROTEGES` |
-| 2.4, autoriser votre commande de test | `"Bash(<commande> *)"` et `"PowerShell(<commande> *)"` dans `allow` | `"<commande>*": "allow"` sous `bash` | `{ "action": "shell", "resource": "<commande>*", "effect": "allow" }` | Pas de liste : réglages Auto Approve |
+| 2.3, autoriser votre commande de test | `"Bash(<commande> *)"` et `"PowerShell(<commande> *)"` dans `allow` | `"<commande>*": "allow"` sous `bash` | `{ "action": "shell", "resource": "<commande>*", "effect": "allow" }` | Pas de liste : réglages Auto Approve |
 | 3.4, figer les tests | `"Edit(./tests/**)"` dans `deny` | `"*tests/*": "deny"` sous `edit` | `{ "action": "edit", "resource": "*tests/*", "effect": "deny" }` | `tests/` dans `FIGES` |
 
 Remplacez `tests/` par le dossier de tests de votre projet. Avec OpenCode, la dernière règle qui correspond l'emporte : ajoutez vos règles à la fin.

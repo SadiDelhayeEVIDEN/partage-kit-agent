@@ -1,0 +1,7 @@
+# Continue en ligne de commande (cn) : ajoutez ce bloc à votre fichier de configuration,
+# ~/.continue/config.yaml (ou celui que vous passez par --config), au même niveau que « models ».
+# Le dossier .continue/mcpServers/ du projet n'a pas été lu par cn au labo.
+mcpServers:
+  - name: suivi-taches
+    type: streamable-http
+    url: http://127.0.0.1:4801/mcp

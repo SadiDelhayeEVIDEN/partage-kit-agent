@@ -1,0 +1,18 @@
+// OpenCode 2 (paquet « @opencode/cli ») : le serveur MCP du suivi des tâches.
+// Si le projet a déjà un opencode.jsonc (celui de 1-hooks-et-permissions), ajoutez-y seulement
+// le bloc « mcp » ci-dessous, à côté de « permissions » : ne remplacez pas le fichier.
+// « oauth: false » : ce serveur local ne demande pas de connexion (OpenCode 2 tente OAuth par défaut).
+// « codemode: false » : les trois outils apparaissent tels quels dans la liste d'outils de l'agent.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "suivi-taches": {
+        "type": "remote",
+        "url": "http://127.0.0.1:4801/mcp",
+        "oauth": false,
+        "codemode": false
+      }
+    }
+  }
+}
